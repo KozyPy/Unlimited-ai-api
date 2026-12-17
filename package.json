@@ -1,0 +1,41 @@
+{
+  "name": "ducklocal",
+  "version": "1.0.0",
+  "description": "Local OpenAI- and Anthropic-compatible API gateway for DuckDuckGo AI Chat (duck.ai).",
+  "keywords": [
+    "duck.ai",
+    "duckduckgo",
+    "openai-compatible",
+    "anthropic-compatible",
+    "opencode",
+    "claude-code",
+    "llm-gateway",
+    "free-ai"
+  ],
+  "homepage": "https://github.com/KozyPy/Unlimited-ai-api#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KozyPy/Unlimited-ai-api.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KozyPy/Unlimited-ai-api/issues"
+  },
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "ducklocal": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test",
+    "test:live": "node scripts/live-smoke.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "parse5": "^7.0.0"
+  },
+  "license": "MIT"
+}
