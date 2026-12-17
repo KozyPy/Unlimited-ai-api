@@ -1,10 +1,53 @@
 # Unlimited AI API (`ducklocal`)
 
-A local, open-source **OpenAI-compatible + Anthropic-compatible API gateway for [DuckDuckGo AI Chat](https://duck.ai)**.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Node.js >= 20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![OpenAI API compatible](https://img.shields.io/badge/OpenAI-API%20compatible-412991?logo=openai&logoColor=white)](#openai-endpoint-post-v1chatcompletions)
+[![Anthropic API compatible](https://img.shields.io/badge/Anthropic-API%20compatible-D97757)](#anthropic-endpoint-post-v1messages)
+[![Tests: 43 passing](https://img.shields.io/badge/tests-43%20passing-brightgreen)](./test)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contributing)
+[![GitHub stars](https://img.shields.io/github/stars/KozyPy/Unlimited-ai-api?style=social)](https://github.com/KozyPy/Unlimited-ai-api)
 
-Run it on your machine and point **OpenCode**, **Claude Code**, or any OpenAI/Anthropic SDK client at it. No paid API keys, no billing, no accounts. Requests are proxied to Duck.ai's free anonymous chat service.
+**Free local OpenAI-compatible and Anthropic-compatible API gateway for [DuckDuckGo AI Chat](https://duck.ai) (`duck.ai`).** Run **GPT-6 Luna**, **Claude Haiku 5.5**, **GPT-5.4 mini**, **Mistral Small**, **gpt-oss 120B**, and **Gemma 4** from **OpenCode**, **Claude Code**, or any OpenAI/Anthropic SDK client — with streaming, tool calling, vision input, and web-search citations. No paid API keys, no billing, no accounts.
+
+Requests are proxied to Duck.ai's free anonymous chat service from a small Node.js server on your machine.
 
 > **About the name:** "Unlimited" refers to not needing a paid API key or paid quota. Duck.ai's free anonymous usage has a daily budget that resets at midnight UTC. When it runs out, this gateway returns HTTP 429 with a `Retry-After` header. This project does **not** rotate accounts, bypass limits, or unlock paid models. Use it for personal experiments and respect Duck.ai's terms of service.
+
+## Table of contents
+
+- [Why use this?](#why-use-this)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Use with OpenCode](#use-with-opencode)
+- [Use with Claude Code](#use-with-claude-code)
+- [Models](#models)
+- [How it works](#how-it-works)
+- [Tool calling](#tool-calling)
+- [Images and attachments](#images-and-attachments)
+- [API behavior and compatibility notes](#api-behavior-and-compatibility-notes)
+- [Configuration](#configuration)
+- [Daily limits and fair use](#daily-limits-and-fair-use)
+- [Security and privacy](#security-and-privacy)
+- [Project structure](#project-structure)
+- [Development and testing](#development-and-testing)
+- [Known limitations](#known-limitations)
+- [FAQ](#faq)
+- [Contributing](#contributing)
+- [Credits](#credits)
+- [License](#license)
+
+## Why use this?
+
+- **Zero cost, zero API keys** — uses Duck.ai's free anonymous tier; no OpenAI or Anthropic billing account is needed.
+- **Works with the tools you already use** — OpenAI-compatible `/v1/chat/completions` for OpenCode and OpenAI SDKs, plus Anthropic-compatible `/v1/messages` for Claude Code.
+- **Real streaming** — upstream text deltas are streamed as OpenAI `chat.completion.chunk` events or Anthropic `content_block_delta` events.
+- **Agent-ready tool calling** — OpenCode and Claude Code tool schemas work through a JSON contract emulation layer with automatic retries and nudges.
+- **Six free models with aliases** — GPT-6 Luna (default), GPT-5.4 mini, Claude Haiku 5.5, Mistral Small, gpt-oss 120B, and Gemma 4.
+- **Vision, citations, and generated images** — image parts are forwarded inline; Duck.ai web-search sources and image tool output are surfaced in the reply.
+- **Tiny footprint** — one runtime dependency (`parse5`), solves Duck.ai's anti-abuse challenge in-process in ~10–30 ms, no browser or headless Chromium.
+- **Self-hosted and private by default** — binds to `127.0.0.1`, keeps no conversation storage, and supports an optional API key.
 
 ---
 
@@ -358,6 +401,7 @@ DUCKLOCAL_API_KEY=my-secret npm start
 ## Project structure
 
 ```text
+CONTRIBUTING.md       Contribution workflow and guidelines
 src/
   index.js            CLI entry point (loads .env, starts HTTP server)
   server.js           HTTP routing, CORS, auth, body parsing, error envelopes
@@ -418,6 +462,76 @@ When running against Duck.ai directly via `npm start`, set `DUCKLOCAL_DEBUG=1` t
 - **Usage numbers are estimates**, not exact tokens.
 - **Protocol fragility:** Duck.ai can change its front-end, challenge, or SSE format at any time; fixes may require updating `src/duck/stubs.js` or `src/duck/client.js`.
 - **No conversation persistence** on the gateway; multi-turn works because clients resend message history.
+
+---
+
+## FAQ
+
+### Is this a free DuckDuckGo AI API / Duck.ai API?
+
+Yes. It is an unofficial, local API wrapper around [DuckDuckGo AI Chat](https://duck.ai) that exposes Duck.ai's free models through standard OpenAI and Anthropic HTTP interfaces. You do not need an OpenAI or Anthropic API key.
+
+### Does it bypass Duck.ai's daily limit?
+
+No. Duck.ai enforces a free anonymous daily budget on its servers, resetting at midnight UTC. When the budget is spent, the gateway returns HTTP 429 with a `Retry-After` header. The project does not rotate accounts or IPs, spoof sessions, or otherwise evade upstream limits.
+
+### Is it really "unlimited"?
+
+"Unlimited" means no paid API key or paid quota. Duck.ai's free anonymous daily budget still applies. See [Daily limits and fair use](#daily-limits-and-fair-use).
+
+### How do I use it with OpenCode?
+
+Add a custom `@ai-sdk/openai-compatible` provider with `baseURL: "http://127.0.0.1:8787/v1"` in `opencode.json`. Full config: [Use with OpenCode](#use-with-opencode).
+
+### How do I use it with Claude Code?
+
+Set `ANTHROPIC_BASE_URL=http://127.0.0.1:8787` and `ANTHROPIC_AUTH_TOKEN=local`, then run `claude`. Full config: [Use with Claude Code](#use-with-claude-code).
+
+### Which models are available for free?
+
+`gpt-6-luna` (default), `gpt-5.4-mini`, `claude-haiku-5-5`, `mistral-small-2603`, `tinfoil/gpt-oss-120b`, and `tinfoil/gemma4-31b`, plus short aliases like `gpt`, `mini`, `haiku`, `mistral`, `gpt-oss`, and `gemma`. See [Models](#models).
+
+### Does it support OpenAI function calling and Anthropic tool use?
+
+Yes. Tool calls are emulated through a JSON prompt contract and returned in native OpenAI `tool_calls` / Anthropic `tool_use` shapes, for both streaming and non-streaming requests. See [Tool calling](#tool-calling).
+
+### Can I use the official OpenAI or Anthropic SDKs with it?
+
+Yes. Point the OpenAI SDK's `baseURL` at `http://127.0.0.1:8787/v1` (any non-empty API key works unless `DUCKLOCAL_API_KEY` is set), or the Anthropic SDK's `baseURL` at `http://127.0.0.1:8787`. The wire formats follow each provider's API structure.
+
+### Why am I getting HTTP 429 or HTTP 502?
+
+- **429:** Duck.ai's daily free budget is spent; read `Retry-After` for seconds until the UTC midnight reset.
+- **502 `challenge_failed`:** Duck.ai changed its anti-abuse challenge or is rate-limiting your network; wait a bit or update the solver stubs.
+
+### Is my data stored?
+
+No. The gateway keeps requests in memory only, does not log message contents by default, and stores no conversation history. Requests are forwarded to `duck.ai`.
+
+### Can I run it on another port or expose it to my LAN?
+
+Yes. Set `DUCKLOCAL_PORT`, `DUCKLOCAL_HOST=0.0.0.0`, and a strong `DUCKLOCAL_API_KEY`. Put it behind TLS/reverse proxy if exposed beyond your machine. See [Configuration](#configuration).
+
+---
+
+## Contributing
+
+Contributions, bug reports, and protocol fixes are welcome!
+
+1. Fork the repository and create a branch (`git checkout -b feature/my-change`).
+2. Install dependencies (`npm install`) and run the offline test suite (`npm test`).
+3. For parser, model, or endpoint changes, add or update tests under `test/`.
+4. Keep live-network tests out of `npm test`; use `scripts/live-smoke.js` sparingly so you do not burn Duck.ai's daily budget.
+5. Open a pull request describing what changed and why.
+
+Good places to help:
+
+- Updating browser stubs when Duck.ai changes its challenge (see `src/duck/stubs.js` and `test/fixtures/challenge-variants.json`).
+- Adding tests for OpenAI/Anthropic compatibility edge cases.
+- Improving tool-call parsing and retry heuristics.
+- Documentation fixes and client setup guides (OpenCode, Claude Code, SDK examples).
+
+If this project saves you an API bill, consider giving it a ⭐ on [GitHub](https://github.com/KozyPy/Unlimited-ai-api) — it helps other developers find it.
 
 ---
 

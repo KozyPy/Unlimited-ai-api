@@ -5,12 +5,24 @@
   "keywords": [
     "duck.ai",
     "duckduckgo",
+    "duckduckgo-ai",
+    "duck-ai",
     "openai-compatible",
     "anthropic-compatible",
+    "openai-api",
+    "anthropic-api",
     "opencode",
     "claude-code",
     "llm-gateway",
-    "free-ai"
+    "api-gateway",
+    "free-api",
+    "free-ai",
+    "streaming",
+    "tool-calling",
+    "function-calling",
+    "vision",
+    "nodejs",
+    "reverse-engineering"
   ],
   "homepage": "https://github.com/KozyPy/Unlimited-ai-api#readme",
   "repository": {
